@@ -1,0 +1,34 @@
+immutable:
+- name: NODE_EXPORTER_IMAGE_REPOSITORY
+  value: prometheus/node-exporter
+- name: NODE_EXPORTER_IMAGE_TAG
+  value: v1.9.1
+- name: KUBE_RBAC_PROXY_IMAGE_REPOSITORY
+  value: brancz/kube-rbac-proxy
+- name: KUBE_RBAC_PROXY_IMAGE_TAG
+  value: v0.19.0
+
+module:
+- name: APP_NAME
+  value: node-exporter
+- name: NAMESPACE
+  value: monitor
+- name: IMAGE_REGISTRY
+  value: quay.io
+- name: IMAGE_PULL_SECRET
+  value: "demo"
+- name: KUBE_RBAC_PROXY_ENABLED
+  value: false
+
+system:
+- name: RUNTIME
+  value: containerd
+- name: AIR_GAPPED
+  value: false
+- name: KUBECONFIG
+  value: ~/.kube/config
+- name: STORAGE_CLASS
+  value: ""
+
+  
+

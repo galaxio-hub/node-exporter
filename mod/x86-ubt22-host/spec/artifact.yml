@@ -1,0 +1,5 @@
+- name: node-exporter
+  version: v1.9.1
+  origin_addr:
+    url: https://${DOMAIN}/repository/dysec-general-alpha/node-exporter/v1.9.1-linux-amd64/node-exporter
+  local: node-exporter

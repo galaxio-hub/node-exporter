@@ -1,0 +1,19 @@
+# Node Exporter Configuration File
+# This file contains configuration for Prometheus Node Exporter
+
+# Listen address for the web interface and telemetry
+web.listen-address: "{{NODE_EXPORTER_LISTEN_ADDRESS}}"
+
+# Collectors to enable (default: all enabled)
+# You can disable specific collectors by adding them to --no-collector.<name>
+
+# Filesystem collector configuration
+collector.filesystem.mount-points-exclude: "^/(sys|proc|dev|host|etc|rootfs/var/lib/docker/containers|rootfs/var/lib/docker/overlay2|rootfs/run/docker/netns|rootfs/var/lib/docker/aufs)($|/)"
+collector.filesystem.fs-types-exclude: "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+
+# Path configuration
+path.procfs: "/proc"
+path.sysfs: "/sys" 
+path.rootfs: "/"
+
+# Additional configuration can be added here as needed

@@ -1,0 +1,6 @@
+prj_name: node-exporter
+prj_info: Prometheus Node Exporter for system metrics collection
+main_key: node-exporter
+test_envs:
+  dep_root: ''
+  deps: []

@@ -1,0 +1,7 @@
+extern mod operators { path = "./workflows";  } 
+
+mod main : operators {
+    env default {
+        gx.read_file ( file : "./values/_used.json") ;
+    }
+}

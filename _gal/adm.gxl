@@ -1,0 +1,7 @@
+extern mod ver,git, tag,ver_adm { git = "https://github.com/galaxio-hub/cfm-gxl.git", channel = "${GXL_CHANNEL:main}" }
+mod  envs {
+  env default {
+  }
+}
+mod main  : ver_adm {
+}

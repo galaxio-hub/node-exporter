@@ -1,0 +1,84 @@
+extern mod mod_ops { git =  "https://github.com/galaxio-hub/ops-gxl.git", channel = "${GXL_CHANNEL_OPS:main}" }
+
+mod operators:empty_operators{
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:install")]
+    flow pre_check | download | @install {
+      binary_utils.generate_mod(${work_dir});
+      operators.verify(${work_dir});
+      operators.configure_service();
+    }
+
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:download")]
+    flow download{
+      binary_utils.create_mod_dir(${work_dir});
+      binary_utils.create_sys_dir( ${sys_space} , server_name:${server_name} );
+      binary_utils.fetch_resources(${work_dir});
+    }
+    
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:configure_service")]
+    fn configure_service(){
+      gx.echo ( "正在配置 node-exporter 服务..." );
+      gx.cmd ( "sudo cp ./local/work/etc/node-exporter.service ${SERVER_DIR}/node-exporter.service" );
+      gx.cmd ( "sudo systemctl daemon-reload" );
+    }
+
+    fn verify(*work_dir){
+      gx.echo ( "验证node-exporter制品..." );
+      gx.cmd(cmd : " ${work_dir}/bin/node-exporter --version");
+      // node-exporter没有类似fluent-bit --dry-run的配置验证功能
+    }
+    
+    // 安装操作 - 符合操作类型建议的流程
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:check")]
+    flow pre_check {
+      gx.echo ( "执行前置检查..." );
+      // TODO: 检查依赖、权限等
+    }
+
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:start")]
+    flow start {
+      gx.echo ( "正在启动 node-exporter.service..." );
+      gx.cmd ( "sudo systemctl start node-exporter;" );
+    }
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:stop")]
+    flow stop {
+      gx.echo ( "正在停止 node-exporter 服务..." );
+      gx.cmd ( "sudo systemctl stop node-exporter;" );
+    }
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:restart")]
+    flow restart{
+        gx.echo ( "正在重启 node-exporter.service..." );
+        gx.cmd ( "sudo systemctl restart node-exporter;" );
+    }
+
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:status")]
+    flow status{
+        gx.echo ( "---------------node-exporter状态---------------" );
+        gx.cmd ( "sudo systemctl status node-exporter;" );
+    }
+
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:update")]
+    flow @update | apply_update {
+      gx.echo ( "执行更新操作" );
+      binary_utils.create_mod_dir("${SYS_SPACE}/.swap/${SERVER_NAME}");
+      binary_utils.create_sys_dir( ${sys_space} , ${server_name} );
+      binary_utils.fetch_resources("${SYS_SPACE}/.swap/${SERVER_NAME}");
+      binary_utils.generate_mod("${SYS_SPACE}/.swap/${SERVER_NAME}");
+      operators.verify("${SYS_SPACE}/.swap/${SERVER_NAME}");
+    }
+
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:apply_update")]
+    flow apply_update {
+        gx.echo("应用更新...");
+        gx.cmd("rm -rf ${WORK_DIR}");
+        gx.cmd("mv ${SYS_SPACE}/.swap/${SERVER_NAME} ${MOD_SPACE}");
+        gx.echo("更新完成");
+    }
+    #[task(name="${SERVER_NAME}@${ENV_MODEL}:uninstall")]
+    flow stop | @uninstall {
+      gx.echo ( "正在卸载 node-exporter 服务..." );
+      gx.cmd ( "sudo systemctl disable node-exporter;" );
+      binary_utils.clear_mod_dir(${work_dir});
+      gx.cmd ( "sudo rm -f ${SERVER_DIR}/node-exporter.service;" );
+    }
+}
